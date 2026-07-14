@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz: Digitación y Ortografía</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+    background: linear-gradient(160deg, #1E2761 0%, #21295C 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .card {
+    background: #FFFFFF;
+    border-radius: 16px;
+    max-width: 520px;
+    width: 100%;
+    padding: 36px 32px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+  }
+
+  #screen-start h1 {
+    font-size: 26px;
+    color: #1E2761;
+    margin-bottom: 10px;
+  }
+
+  #screen-start p {
+    color: #444;
+    font-size: 15px;
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+
+  .progress-wrap {
+    height: 8px;
+    background: #E5E7F5;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 22px;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: #F9A826;
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .q-count {
+    font-size: 13px;
+    color: #8A8FB8;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  #question-text {
+    font-size: 20px;
+    color: #1E2761;
+    font-weight: 700;
+    margin-bottom: 26px;
+    line-height: 1.4;
+    min-height: 80px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 14px;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 16px 0;
+    border: none;
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #FFFFFF;
+    transition: transform 0.12s ease, opacity 0.12s ease;
+  }
+
+  .btn:active { transform: scale(0.97); }
+
+  .btn-true { background: #2C9F5E; }
+  .btn-false { background: #D64550; }
+
+  .btn:disabled { opacity: 0.6; cursor: default; }
+
+  .feedback {
+    margin-top: 18px;
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 20px;
+    text-align: center;
+  }
+
+  .feedback.correct { color: #2C9F5E; }
+  .feedback.incorrect { color: #D64550; }
+
+  .btn-start, .btn-restart {
+    width: 100%;
+    padding: 15px 0;
+    background: #F9A826;
+    color: #1E2761;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .hidden { display: none; }
+
+  #screen-result h2 {
+    font-size: 22px;
+    color: #1E2761;
+    margin-bottom: 6px;
+  }
+
+  .score-big {
+    font-size: 56px;
+    font-weight: 800;
+    color: #F9A826;
+    text-align: center;
+    margin: 18px 0 6px;
+  }
+
+  .score-label {
+    text-align: center;
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 26px;
+  }
+
+  .msg-box {
+    background: #F4F5FB;
+    border-radius: 10px;
+    padding: 16px;
+    font-size: 14px;
+    color: #333;
+    text-align: center;
+    margin-bottom: 22px;
+    line-height: 1.5;
+  }
+
+  .name-input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 2px solid #E5E7F5;
+    border-radius: 10px;
+    font-size: 15px;
+    margin-bottom: 16px;
+  }
+
+  .name-input:focus {
+    outline: none;
+    border-color: #F9A826;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- PANTALLA INICIO -->
+  <div id="screen-start">
+    <h1>🎯 Quiz: Digitación y Ortografía</h1>
+    <p>10 preguntas de verdadero o falso. Al final verás cuántas respondiste bien. ¡Presta atención durante la exposición!</p>
+    <input type="text" id="playerName" class="name-input" placeholder="Escribe tu nombre (opcional)">
+    <button class="btn-start" onclick="startQuiz()">Comenzar</button>
+  </div>
+
+  <!-- PANTALLA PREGUNTA -->
+  <div id="screen-quiz" class="hidden">
+    <div class="q-count" id="q-count">PREGUNTA 1 DE 10</div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    <div id="question-text"></div>
+    <div class="btn-row">
+      <button class="btn btn-true" id="btn-true" onclick="answer(true)">VERDADERO</button>
+      <button class="btn btn-false" id="btn-false" onclick="answer(false)">FALSO</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <!-- PANTALLA RESULTADO -->
+  <div id="screen-result" class="hidden">
+    <h2 id="result-title">¡Terminaste!</h2>
+    <div class="score-big" id="score-big">0/10</div>
+    <div class="score-label">respuestas correctas</div>
+    <div class="msg-box" id="result-msg"></div>
+    <button class="btn-restart" onclick="restartQuiz()">Volver a intentar</button>
+  </div>
+
+</div>
+
+<script>
+  const questions = [
+    { text: "En la técnica correcta de digitación, los dedos índices se ubican sobre las teclas F y J.", answer: true },
+    { text: "Un mecanógrafo experto puede alcanzar entre 80 y 100 palabras por minuto (PPM).", answer: true },
+    { text: "En la palabra 'camino', la sílaba tónica es 'ca'.", answer: false },
+    { text: "Un diptongo ocurre cuando dos vocales se unen en la misma sílaba, como en 'baile'.", answer: true },
+    { text: "En la palabra 'maíz' hay un diptongo.", answer: false },
+    { text: "Las palabras esdrújulas siempre llevan tilde, sin excepción.", answer: true },
+    { text: "'Canción' es un ejemplo de palabra grave.", answer: false },
+    { text: "'Árbol' es un ejemplo de palabra grave.", answer: true },
+    { text: "La coma puede cambiar por completo el significado de una frase, como en 'Vamos a comer, abuela'.", answer: true },
+    { text: "El punto y coma se usa para unir dos ideas que no tienen ninguna relación entre sí.", answer: false }
+  ];
+
+  let currentQuestion = 0;
+  let correctCount = 0;
+  let playerName = "";
+
+  function startQuiz() {
+    playerName = document.getElementById('playerName').value.trim();
+    currentQuestion = 0;
+    correctCount = 0;
+    document.getElementById('screen-start').classList.add('hidden');
+    document.getElementById('screen-quiz').classList.remove('hidden');
+    document.getElementById('screen-result').classList.add('hidden');
+    showQuestion();
+  }
+
+  function showQuestion() {
+    const q = questions[currentQuestion];
+    document.getElementById('question-text').textContent = q.text;
+    document.getElementById('q-count').textContent = `PREGUNTA ${currentQuestion + 1} DE ${questions.length}`;
+    document.getElementById('progress-bar').style.width = `${(currentQuestion / questions.length) * 100}%`;
+    document.getElementById('feedback').textContent = "";
+    document.getElementById('feedback').className = "feedback";
+    document.getElementById('btn-true').disabled = false;
+    document.getElementById('btn-false').disabled = false;
+  }
+
+  function answer(userAnswer) {
+    const q = questions[currentQuestion];
+    const isCorrect = userAnswer === q.answer;
+    document.getElementById('btn-true').disabled = true;
+    document.getElementById('btn-false').disabled = true;
+
+    const feedbackEl = document.getElementById('feedback');
+    if (isCorrect) {
+      correctCount++;
+      feedbackEl.textContent = "¡Correcto! ✅";
+      feedbackEl.className = "feedback correct";
+    } else {
+      feedbackEl.textContent = `Incorrecto ❌ — La respuesta era ${q.answer ? "VERDADERO" : "FALSO"}`;
+      feedbackEl.className = "feedback incorrect";
+    }
+
+    setTimeout(() => {
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }, 1400);
+  }
+
+  function showResult() {
+    document.getElementById('progress-bar').style.width = "100%";
+    document.getElementById('screen-quiz').classList.add('hidden');
+    document.getElementById('screen-result').classList.remove('hidden');
+
+    const title = playerName ? `¡Bien hecho, ${playerName}!` : "¡Terminaste!";
+    document.getElementById('result-title').textContent = title;
+    document.getElementById('score-big').textContent = `${correctCount}/${questions.length}`;
+
+    let msg = "";
+    if (correctCount === questions.length) {
+      msg = "Puntaje perfecto. Dominas digitación y ortografía. 🏆";
+    } else if (correctCount >= 7) {
+      msg = "¡Muy buen resultado! Solo repasa algunos detalles.";
+    } else if (correctCount >= 4) {
+      msg = "Vas bien, pero conviene repasar los temas de la exposición.";
+    } else {
+      msg = "Te recomiendo repasar los temas vistos, ¡tú puedes mejorar!";
+    }
+    document.getElementById('result-msg').textContent = msg;
+  }
+
+  function restartQuiz() {
+    document.getElementById('screen-result').classList.add('hidden');
+    document.getElementById('screen-start').classList.remove('hidden');
+  }
+</script>
+
+</body>
+</html>
